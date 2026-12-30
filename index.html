@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://dsoyqixustymqmozyawn.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Looted control room</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23151a17'/%3E%3Cpath d='M7 22 16 8l9 14z' fill='%23f0b429'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="login" hidden>
+  <form id="login-form" class="login">
+    <h1>Looted</h1>
+    <p>Control room. Website admins only.</p>
+    <label>Email <input id="email" type="email" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Sign in</button>
+    <p id="login-trouble" class="trouble" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <h1>Looted</h1>
+    <dl class="counts">
+      <div class="now"><dt>Online now</dt><dd id="n-online">&ndash;</dd></div>
+      <div><dt>Played today</dt><dd id="n-today">&ndash;</dd></div>
+      <div><dt>Played yesterday</dt><dd id="n-yesterday">&ndash;</dd></div>
+      <div id="reports-count"><dt>Players reported</dt><dd id="n-reports">&ndash;</dd></div>
+    </dl>
+    <button id="logout" class="quiet">Sign out</button>
+  </header>
+
+  <nav aria-label="Pages">
+    <a href="#reports">Reports</a>
+    <a href="#servers">Servers</a>
+    <a href="#players">Players</a>
+    <a href="#messages">Messages</a>
+  </nav>
+  <p id="trouble" class="trouble bar" role="alert" hidden></p>
+
+  <main>
+    <section id="reports" hidden>
+      <div id="report-list"></div>
+    </section>
+
+    <section id="servers" hidden>
+      <div id="server-list"></div>
+    </section>
+
+    <section id="players" hidden>
+      <form id="find" class="row" role="search">
+        <input id="find-name" type="search" placeholder="Find anyone by name" aria-label="Find anyone by name" maxlength="12" autocomplete="off">
+        <button>Find</button>
+      </form>
+      <div class="chips" role="group" aria-label="Show">
+        <button data-show="online">Online</button>
+        <button data-show="yesterday">Yesterday</button>
+        <button data-show="banned">Banned</button>
+        <button data-show="found" hidden>Found</button>
+      </div>
+      <div id="player-list"></div>
+    </section>
+
+    <section id="messages" hidden>
+      <form id="send" class="send">
+        <label>Send to <select id="send-to"></select></label>
+        <label>Message <textarea id="send-body" rows="3" maxlength="200" required placeholder="Shows up in front of everybody's eyes"></textarea></label>
+        <div class="row"><span id="send-left" class="dim">200 left</span><button class="primary">Send message</button></div>
+      </form>
+      <h2>Sent lately</h2>
+      <div id="message-list"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="punish">
+  <form method="dialog">
+    <h2 id="punish-title"></h2>
+    <fieldset>
+      <legend>For how long</legend>
+      <label><input type="radio" name="hours" value="24"> 1 day</label>
+      <label><input type="radio" name="hours" value="168" checked> 7 days</label>
+      <label><input type="radio" name="hours" value="720"> 30 days</label>
+      <label><input type="radio" name="hours" value="0"> For good</label>
+    </fieldset>
+    <label id="punish-why">Reason, for your own notes <input id="why" maxlength="200" autocomplete="off"></label>
+    <div class="row end"><button value="" class="quiet">Cancel</button><button value="yes" class="danger" id="punish-yes"></button></div>
+  </form>
+</dialog>
+<p id="toast" role="status"></p>
+
+<script src="app.js"></script>
+</body>
+</html>
