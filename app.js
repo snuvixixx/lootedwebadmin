@@ -5,7 +5,8 @@
 const URL_ = "https://dsoyqixustymqmozyawn.supabase.co";
 const KEY = "sb_publishable_3vxjegkD5WKowGcGgcpUsQ_q-9i_zY_";
 const REASONS = { toxicity: "Toxicity", cheating: "Cheating", inappropriate: "Inappropriate behavior", hate: "Hate speech" };
-const PAGES = ["reports", "servers", "players", "messages"];
+const ROLES = { owner: "Mafia Boss", moderator: "Lookout", tester: "Safecracker" };
+const PAGES = ["reports", "servers", "players", "messages", "play"];
 
 const $ = id => document.getElementById(id);
 /** An element. Text always goes in as text: names and messages come from players. */
@@ -93,12 +94,12 @@ function where(p) {
 }
 function title(p) {
   return make("h3", {}, p.name, p.online && make("span", { className: "tag live", textContent: "Online" }), p.banned_until && make("span", { className: "tag bad", textContent: "Banned" }),
-    p.muted && make("span", { className: "tag", textContent: "Muted" }), p.admin && make("span", { className: "tag", textContent: "Admin" }));
+    p.muted && make("span", { className: "tag", textContent: "Muted" }), p.role && make("span", { className: `tag role-${p.role}`, textContent: ROLES[p.role] }));
 }
 function buttons(p, more = []) {
   const b = (text, className, on) => make("button", { type: "button", textContent: text, className, on: e => on(e.currentTarget) });
   const say = (what, done) => button => act(button, name => `${name} ${done}`, () => call("web_act", { what, who: p.id }));
-  more = [...more, b("Give", "", () => give(p))];
+  more = [...more, b("Give", "", () => give(p)), p.tester ? b("End beta tester", "", say("untester", "is no Safecracker any more")) : b("Beta tester", "", say("tester", "is a Safecracker now"))];
   if (p.admin) return make("div", { className: "acts" }, ...more);
   return make("div", { className: "acts" }, ...more,
     p.server && b("Kick", "", say("kick", "was kicked for 10 minutes")),
@@ -161,7 +162,7 @@ function draw() {
   for (const p of PAGES) $(p).hidden = p !== page;
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   // Not while somebody is about to press something in there: it would jump away from under them.
-  ({ reports: drawReports, servers: drawServers, players: drawPlayers, messages: drawMessages })[page]();
+  ({ reports: drawReports, servers: drawServers, players: drawPlayers, messages: drawMessages, play: drawPlay })[page]();
 }
 /** Put this in, but leave it alone if nothing changed, so that the keyboard's focus stays where it was. */
 function fill(id, node) { const box = $(id); if ([...box.querySelectorAll("audio")].some(a => !a.paused)) return; if (!box.firstElementChild?.isEqualNode(node)) box.replaceChildren(node); }
@@ -234,6 +235,57 @@ for (const b of document.querySelectorAll("[data-show]")) b.addEventListener("cl
   if (b.dataset.show === "banned") return look("banned", "");
   show = b.dataset.show; draw();
 });
+// ---- playing on this PC. A website can't start a program, but it can open a looted: link, and Windows starts what that belongs to.
+// The setup file makes it belong to play.bat in the game's folder. The link itself says nothing, so no other website can start
+// anything with it but the game.
+const LINK = "looted://play";
+/** The folder as Windows writes it, or null if it can't be one. No signs that mean something in a .bat file. */
+function tidy(path) {
+  const p = path.trim().replace(/^"(.*)"$/, "$1").replaceAll("/", "\\").replace(/\\+$/, "").replace(/\\play\.bat$/i, "");
+  return /^[a-z]:(\\[^\\:*?"<>|%!^\x00-\x1f]+)+$/i.test(p) ? p : null;
+}
+function setup(folder) {
+  const game = `${folder}\\play.bat`, key = "HKCU\\Software\\Classes\\looted";
+  return ["@echo off", "chcp 65001 >nul", "title Looted setup", `if not exist "${game}" goto missing`,
+    `reg add "${key}" /ve /d "URL:Looted" /f >nul || goto trouble`, `reg add "${key}" /v "URL Protocol" /d "" /f >nul || goto trouble`,
+    `reg add "${key}\\shell\\open\\command" /ve /d "\\"${game}\\"" /f >nul || goto trouble`,
+    "echo Done. Now press Launch on the website.", "pause", "exit /b 0",
+    ":missing", `echo There is no play.bat in "${folder}". Check the folder on the website.`, "pause", "exit /b 1",
+    ":trouble", "echo Windows did not allow it.", "pause", "exit /b 1", ""].join("\r\n");
+}
+const saved = () => { try { return JSON.parse(localStorage.getItem("looted-game")); } catch { return null; } };
+function drawPlay() {
+  const s = saved();
+  $("launch-where").textContent = s ? `From ${s.folder}` : "It asks where the game is the first time.";
+  $("launch-change").hidden = !s;
+}
+function askFolder() {
+  $("folder-path").value = saved()?.folder ?? ""; $("folder-trouble").textContent = ""; $("folder-setup").hidden = true; $("folder-yes").textContent = "Next"; $("folder").showModal();
+}
+function launch() {
+  toast("Starting Looted. If nothing opens, press Change folder and run the setup file again.");
+  location.href = LINK;
+}
+$("launch").addEventListener("click", () => saved()?.ready ? launch() : askFolder());
+$("launch-change").addEventListener("click", askFolder);
+$("folder-no").addEventListener("click", () => $("folder").close());
+$("folder-path").addEventListener("input", () => { $("folder-setup").hidden = true; $("folder-yes").textContent = "Next"; });
+$("folder-file").addEventListener("click", () => {
+  const a = make("a", { href: URL.createObjectURL(new Blob([setup(saved().folder)], { type: "application/octet-stream" })), download: "looted-setup.bat" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+});
+$("folder-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const folder = tidy($("folder-path").value), was = saved();
+  $("folder-trouble").textContent = folder ? "" : "That isn't a folder on this PC. It looks like D:\\Monke Heist.";
+  if (!folder) return;
+  if (!$("folder-setup").hidden) {
+    localStorage.setItem("looted-game", JSON.stringify({ folder, ready: true })); $("folder").close(); drawPlay(); return launch();
+  }
+  localStorage.setItem("looted-game", JSON.stringify({ folder, ready: false })); drawPlay();
+  $("folder-path").value = folder; $("folder-setup").hidden = false; $("folder-yes").textContent = "Launch";
+});
+drawPlay();
 window.addEventListener("hashchange", draw);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && session) refresh(); });
 $("logout").addEventListener("click", () => { if (session) fetch(`${URL_}/auth/v1/logout?scope=local`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${session.access}` } }).catch(() => {}); signOut(); });
