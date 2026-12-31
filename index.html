@@ -40,6 +40,7 @@
     <a href="#servers">Servers</a>
     <a href="#players">Players</a>
     <a href="#messages">Messages</a>
+    <a href="#play">Play</a>
   </nav>
   <p id="trouble" class="trouble bar" role="alert" hidden></p>
 
@@ -75,6 +76,28 @@
       <h2>Sent lately</h2>
       <div id="message-list"></div>
     </section>
+
+    <section id="play" hidden>
+      <div class="send">
+        <p>Play Looted on this PC with a mouse and keyboard. No headset needed.</p>
+        <button id="launch" type="button" class="primary">Launch game</button>
+        <p id="launch-where" class="dim"></p>
+        <div class="row"><button id="launch-change" type="button" class="quiet">Change folder</button></div>
+      </div>
+      <h2>Keys</h2>
+      <table class="keys"><tbody>
+        <tr><th>Mouse</th><td>Look around</td></tr>
+        <tr><th>Esc</th><td>Free the mouse to click on boards and menus. Again to look around</td></tr>
+        <tr><th>W A S D</th><td>Move, or drive the van</td></tr>
+        <tr><th>Space, Shift, Ctrl</th><td>Jump, run, duck</td></tr>
+        <tr><th>Left click</th><td>Press, punch, or shoot the gun you hold</td></tr>
+        <tr><th>E and Q</th><td>Grab or drop with your right and left hand. Hold on ladders and doors</td></tr>
+        <tr><th>F</th><td>Put what you hold in your bag, or take a gun off it</td></tr>
+        <tr><th>R</th><td>Reload</td></tr>
+        <tr><th>Right click, wheel</th><td>Hold your hand out, twist it (locks and safes)</td></tr>
+        <tr><th>Tab, C, F1, H</th><td>Players, camera, admin panel, hide the help</td></tr>
+      </tbody></table>
+    </section>
   </main>
 </div>
 
@@ -102,6 +125,19 @@
     <p class="dim">A minus takes away. Setting a Lil Guy level also gives them the Lil Guy. None of this counts for the leaderboards.</p>
     <p id="give-trouble" class="trouble" role="alert"></p>
     <div class="row end"><button type="button" class="quiet" id="give-no">Cancel</button><button class="primary">Give</button></div>
+  </form>
+</dialog>
+<dialog id="folder">
+  <form id="folder-form">
+    <h2>Where is the game?</h2>
+    <label>The game's main folder, the one with play.bat in it <input id="folder-path" autocomplete="off" spellcheck="false" placeholder="D:\Monke Heist" required></label>
+    <p id="folder-trouble" class="trouble" role="alert"></p>
+    <div id="folder-setup" hidden>
+      <p>Browsers can't start programs by themselves, so do this once on this PC:</p>
+      <ol><li>Download the setup file and open it. If Windows warns you, choose More info, then Run anyway.</li><li>Come back and press Launch.</li></ol>
+      <button id="folder-file" type="button">Download setup file</button>
+    </div>
+    <div class="row end"><button type="button" class="quiet" id="folder-no">Cancel</button><button class="primary" id="folder-yes">Next</button></div>
   </form>
 </dialog>
 <p id="toast" role="status"></p>
